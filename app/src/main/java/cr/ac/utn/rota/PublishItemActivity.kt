@@ -1,6 +1,7 @@
 package cr.ac.utn.rota
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -10,20 +11,25 @@ import android.view.WindowManager
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.lifecycleScope
 import cr.ac.utn.rota.domain.model.Item
 import cr.ac.utn.rota.domain.model.ItemCategory
 import cr.ac.utn.rota.domain.model.ItemStatus
 import cr.ac.utn.rota.util.DialogUtil
 import cr.ac.utn.rota.util.IdUtil
+import cr.ac.utn.rota.util.NavigationUtil
 import cr.ac.utn.rota.util.NoticeUtil
+import cr.ac.utn.rota.viewmodel.ItemError
 import cr.ac.utn.rota.viewmodel.ItemValidationException
 import cr.ac.utn.rota.viewmodel.ItemViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class PublishItemActivity : AppCompatActivity() {
 
@@ -33,7 +39,9 @@ class PublishItemActivity : AppCompatActivity() {
         private const val NO_CHANGES_NOTICE_DURATION = 1800L
     }
 
-    private val viewModel = ItemViewModel(RotaData.repository)
+    private val viewModel by viewModels<ItemViewModel> { ItemViewModel.Factory(application) }
+    private val activeUserId: String
+        get() = (application as RotaApp).authService.activeUserId.orEmpty()
     private var editingItem: Item? = null
     private var selectedCategory: ItemCategory? = null
     private var selectedCondition: String? = null
@@ -47,13 +55,9 @@ class PublishItemActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        if (!NavigationUtil.requireSession(this)) return
         setContentView(R.layout.activity_publish_item)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.publishRoot)) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
+        NavigationUtil.applyInsets(this)
 
         titleInput = findViewById(R.id.inputItemTitle)
         descriptionInput = findViewById(R.id.inputItemDescription)
@@ -63,7 +67,12 @@ class PublishItemActivity : AppCompatActivity() {
         publishButton = findViewById(R.id.actionPublishItem)
 
         setListeners()
-        loadEditingItem()
+        if (intent.hasExtra(EXTRA_ITEM_ID)) {
+            findViewById<TextView>(R.id.headerTitle).setText(R.string.TextEditPublication)
+            findViewById<ScrollView>(R.id.publishScroll).visibility = View.INVISIBLE
+            publishButton.isEnabled = false
+            lifecycleScope.launch { loadEditingItem() }
+        }
     }
 
     private fun setListeners() {
@@ -93,12 +102,12 @@ class PublishItemActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadEditingItem() {
-        val id = intent.getStringExtra(EXTRA_ITEM_ID) ?: return
+    private suspend fun loadEditingItem() {
         try {
-            val item = viewModel.getMyItemById(id, RotaData.activeUserId)
+            val id = intent.getStringExtra(EXTRA_ITEM_ID)
+                ?: throw ItemValidationException(ItemError.NOT_FOUND)
+            val item = viewModel.getEditableItemById(id, activeUserId)
             editingItem = item
-            findViewById<TextView>(R.id.headerTitle).setText(R.string.TextEditPublication)
             publishButton.setText(R.string.TextSaveChanges)
             titleInput.setText(item.title)
             descriptionInput.setText(item.description)
@@ -108,8 +117,19 @@ class PublishItemActivity : AppCompatActivity() {
             conditionInput.setText(ItemUi.conditionLabel(this, item.condition))
             agreementCheck.visibility = View.GONE
             findViewById<TextView>(R.id.errorAgreement).visibility = View.GONE
+            findViewById<ScrollView>(R.id.publishScroll).isFillViewport = true
+            findViewById<View>(R.id.editButtonSpacer).visibility = View.VISIBLE
+            publishButton.updateLayoutParams<LinearLayout.LayoutParams> {
+                bottomMargin = (7 * resources.displayMetrics.density + 0.5f).toInt()
+            }
+            findViewById<ScrollView>(R.id.publishScroll).visibility = View.VISIBLE
+            publishButton.isEnabled = true
         } catch (error: ItemValidationException) {
             showNotice(ItemUi.errorLabel(error.error), NoticeUtil.Type.ERROR, true)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            showNotice(R.string.rota_load_error, NoticeUtil.Type.ERROR, true)
         }
     }
 
@@ -170,11 +190,11 @@ class PublishItemActivity : AppCompatActivity() {
     }
 
     private fun saveItem() {
-        if (!isValidData()) return
+        if (!publishButton.isEnabled || !isValidData()) return
         val previous = editingItem
         val item = Item(
             previous?.id ?: IdUtil.generateId(),
-            RotaData.activeUserId,
+            activeUserId,
             titleInput.text.toString().trim(),
             descriptionInput.text.toString().trim(),
             selectedCategory!!,
@@ -215,6 +235,11 @@ class PublishItemActivity : AppCompatActivity() {
             showFieldError(descriptionInput, R.id.errorDescription)
             return false
         }
+        if (descriptionInput.text.length > 500) {
+            showFieldError(descriptionInput, R.id.errorDescription)
+            findViewById<TextView>(R.id.errorDescription).setText(R.string.rota_description_limit)
+            return false
+        }
         if (editingItem == null && !agreementCheck.isChecked) {
             findViewById<TextView>(R.id.errorAgreement).apply {
                 setText(R.string.rota_invalid_agreement)
@@ -226,17 +251,27 @@ class PublishItemActivity : AppCompatActivity() {
     }
 
     private fun persistItem(item: Item, edit: Boolean) {
-        try {
-            if (edit) viewModel.updateItem(item, RotaData.activeUserId)
-            else viewModel.createItem(item, RotaData.activeUserId)
-
-            publishButton.isEnabled = false
-            showNotice(if (edit) R.string.TextPublicationUpdated
-                else R.string.TextPublicationCreated, NoticeUtil.Type.SUCCESS, true)
-        } catch (error: ItemValidationException) {
-            showNotice(ItemUi.errorLabel(error.error), NoticeUtil.Type.ERROR)
-        } catch (error: Exception) {
-            showNotice(R.string.TextSaveError, NoticeUtil.Type.ERROR)
+        if (!publishButton.isEnabled) return
+        publishButton.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                if (edit) viewModel.updateItem(item, activeUserId)
+                else viewModel.createItem(item, activeUserId)
+                showNotice(if (edit) R.string.TextPublicationUpdated
+                    else R.string.TextPublicationCreated, NoticeUtil.Type.SUCCESS, true,
+                    returnHome = !edit)
+            } catch (error: ItemValidationException) {
+                val close = edit && error.error in listOf(ItemError.RESERVED, ItemError.INVALID_STATUS,
+                    ItemError.NOT_FOUND, ItemError.NOT_OWNER)
+                if (close) findViewById<ScrollView>(R.id.publishScroll).visibility = View.INVISIBLE
+                publishButton.isEnabled = !close
+                showNotice(ItemUi.errorLabel(error.error), NoticeUtil.Type.ERROR, close)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                publishButton.isEnabled = true
+                showNotice(R.string.TextSaveError, NoticeUtil.Type.ERROR)
+            }
         }
     }
 
@@ -264,10 +299,17 @@ class PublishItemActivity : AppCompatActivity() {
     }
 
     private fun showNotice(message: Int, type: NoticeUtil.Type = NoticeUtil.Type.INFO,
-                           closeAfter: Boolean = false, durationMillis: Long? = null) {
+                           closeAfter: Boolean = false, durationMillis: Long? = null,
+                           returnHome: Boolean = false) {
         NoticeUtil.show(this, message, type,
             hiddenView = publishButton,
-            onDismiss = if (closeAfter) ({ finish() }) else null,
+            onDismiss = if (closeAfter) ({
+                if (returnHome) {
+                    startActivity(Intent(this, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                }
+                finish()
+            }) else null,
             keepHiddenOnDismiss = closeAfter,
             durationMillis = durationMillis ?: if (closeAfter) SUCCESS_NOTICE_DURATION else null)
     }

@@ -212,4 +212,20 @@
     <string name="rota_not_owner">Esta publicación no pertenece al usuario actual</string>
     <string name="rota_invalid_item_status">No se puede cambiar el estado del artículo desde este formulario</string>
     <string name="rota_description_counter">%1$d/500</string>
+    <string name="rota_google_sign_in">Continuar con Google</string>
+    <string name="rota_login_error">No se pudo iniciar sesión. Intentá nuevamente.</string>
+    <string name="rota_logout_question">¿Cerrar sesión?</string>
+    <string name="rota_logout_message">¿Estás seguro de que deseas cerrar sesión?</string>
+    <string name="rota_load_error">No se pudo cargar la información.</string>
+    <string name="rota_session_storage_error">No se pudo guardar el perfil local. Intentá nuevamente.</string>
+    <string name="rota_login_network_error">No se pudo conectar con Google. Revisá tu conexión.</string>
+    <string name="rota_login_no_credential">No se encontró una cuenta de Google disponible.</string>
+    <string name="rota_edit_reserved_item">No puedes editar un artículo reservado</string>
+    <string name="rota_delete_reserved_item">No puedes eliminar un artículo reservado</string>
+
+    <string name="rota_delete_publication_message">Esta publicación será eliminada.</string>
+    <string name="rota_delete_publication_notice">Publicación eliminada</string>
+    <string name="rota_undo">Deshacer</string>
+    <string name="rota_publication_restored">Publicación restaurada</string>
+    <string name="rota_no_changes_made">No se realizaron cambios</string>
 </resources>

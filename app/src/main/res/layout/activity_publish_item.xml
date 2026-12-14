@@ -35,6 +35,7 @@
             android:textStyle="bold" />
     </LinearLayout>
     <ScrollView
+        android:id="@+id/publishScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -374,6 +375,12 @@
                 android:paddingStart="30dp"
                 android:textColor="@color/rota_red"
                 android:textSize="11sp"
+                android:visibility="gone" />
+            <Space
+                android:id="@+id/editButtonSpacer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:visibility="gone" />
             <TextView
                 android:id="@+id/actionPublishItem"

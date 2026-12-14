@@ -212,4 +212,20 @@
     <string name="rota_not_owner">This publication does not belong to the current user</string>
     <string name="rota_invalid_item_status">Item status cannot be changed in this form</string>
     <string name="rota_description_counter">%1$d/500</string>
+    <string name="rota_google_sign_in">Continue with Google</string>
+    <string name="rota_login_error">Could not sign in. Please try again.</string>
+    <string name="rota_logout_question">Sign out?</string>
+    <string name="rota_logout_message">Are you sure you want to sign out?</string>
+    <string name="rota_load_error">Could not load the information.</string>
+    <string name="rota_session_storage_error">Could not save the local profile. Please try again.</string>
+    <string name="rota_login_network_error">Could not connect to Google. Check your connection.</string>
+    <string name="rota_login_no_credential">No Google account was available.</string>
+    <string name="rota_edit_reserved_item">You cannot edit a reserved item</string>
+    <string name="rota_delete_reserved_item">You cannot delete a reserved item</string>
+
+    <string name="rota_delete_publication_message">This publication will be deleted.</string>
+    <string name="rota_delete_publication_notice">Publication deleted</string>
+    <string name="rota_undo">Undo</string>
+    <string name="rota_publication_restored">Publication restored</string>
+    <string name="rota_no_changes_made">No changes were made</string>
 </resources>

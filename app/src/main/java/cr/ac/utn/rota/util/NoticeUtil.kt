@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import cr.ac.utn.rota.R
 import java.lang.ref.WeakReference
 
@@ -24,6 +26,7 @@ object NoticeUtil {
              hiddenView: View? = null, onDismiss: (() -> Unit)? = null,
              keepHiddenOnDismiss: Boolean = false,
              durationMillis: Long? = null) {
+        if (activity.isFinishing || activity.isDestroyed) return
         if (actionText == null && currentPopup?.isShowing == true &&
             currentActivity?.get() === activity && currentMessage == message &&
             currentType == type) return
@@ -54,7 +57,15 @@ object NoticeUtil {
         }
         popup.elevation = activity.resources.displayMetrics.density * 5
         popup.isTouchable = hasAction
+        val owner = activity as? LifecycleOwner
+        val observer = object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) {
+                if (popup.isShowing) popup.dismiss()
+            }
+        }
+        owner?.lifecycle?.addObserver(observer)
         popup.setOnDismissListener {
+            owner?.lifecycle?.removeObserver(observer)
             if (currentPopup === popup) {
                 currentPopup = null
                 currentActivity = null
@@ -62,7 +73,7 @@ object NoticeUtil {
                 currentType = null
             }
             if (!keepHiddenOnDismiss) hiddenView?.visibility = View.VISIBLE
-            onDismiss?.invoke()
+            if (!activity.isFinishing && !activity.isDestroyed) onDismiss?.invoke()
         }
         hiddenView?.visibility = View.INVISIBLE
         currentPopup = popup

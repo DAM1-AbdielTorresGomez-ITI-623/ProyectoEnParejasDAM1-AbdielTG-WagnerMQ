@@ -1,11 +1,12 @@
 package cr.ac.utn.rota.domain.repository
 
 import cr.ac.utn.rota.domain.model.Item
+import kotlinx.coroutines.flow.Flow
 
 interface IItemRepository {
-    fun getItems(): List<Item>
-    fun getItemById(id: String): Item?
-    fun addItem(item: Item)
-    fun updateItem(item: Item)
-    fun deleteItem(id: String)
+    fun getItems(): Flow<List<Item>>
+    suspend fun getItemById(id: String): Item?
+    suspend fun addItem(item: Item)
+    suspend fun updateItem(item: Item)
+    suspend fun deleteItem(id: String)
 }
