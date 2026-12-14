@@ -216,10 +216,56 @@
     <string name="rota_login_error">No se pudo iniciar sesión. Intentá nuevamente.</string>
     <string name="rota_logout_question">¿Cerrar sesión?</string>
     <string name="rota_logout_message">¿Estás seguro de que deseas cerrar sesión?</string>
+    <string name="rota_request_question">¿Solicitar artículo?</string>
+    <string name="rota_request_message">Se enviará una solicitud al donante.</string>
+    <string name="rota_accept_question">¿Aceptar solicitud?</string>
+    <string name="rota_accept_message">El artículo quedará reservado y las demás solicitudes pendientes serán rechazadas.</string>
+    <string name="rota_request_unavailable">El artículo ya no está disponible.</string>
+    <string name="rota_request_duplicate">Ya tenés una solicitud pendiente.</string>
+    <string name="rota_request_forbidden">No tenés permiso para realizar esta acción.</string>
+    <string name="rota_request_invalid_status">La solicitud ya no permite esta acción.</string>
+    <string name="rota_request_not_found">No se encontró la solicitud.</string>
+    <string name="rota_item_has_requests">No se puede eliminar una publicación con solicitudes activas.</string>
+    <string name="rota_item_removed">Eliminado</string>
+    <string name="rota_message_invalid">Escribí un mensaje de hasta 500 caracteres.</string>
+    <string name="rota_message_error">No se pudo enviar el mensaje.</string>
     <string name="rota_load_error">No se pudo cargar la información.</string>
+    <string name="rota_request_tab_count">%1$s (%2$d)</string>
     <string name="rota_session_storage_error">No se pudo guardar el perfil local. Intentá nuevamente.</string>
     <string name="rota_login_network_error">No se pudo conectar con Google. Revisá tu conexión.</string>
     <string name="rota_login_no_credential">No se encontró una cuenta de Google disponible.</string>
+    <string name="rota_time_now">Ahora</string>
+    <string name="rota_status_elapsed">%1$s %2$s</string>
+    <string name="rota_status_cancelled">Cancelada</string>
+    <string name="rota_status_finished">Finalizada</string>
+    <string name="rota_yesterday">Ayer</string>
+    <string name="rota_time_am">%1$s a. m.</string>
+    <string name="rota_time_pm">%1$s p. m.</string>
+    <plurals name="rota_minutes_ago">
+        <item quantity="one">Hace %d minuto</item>
+        <item quantity="other">Hace %d minutos</item>
+    </plurals>
+    <plurals name="rota_hours_ago">
+        <item quantity="one">Hace %d hora</item>
+        <item quantity="other">Hace %d horas</item>
+    </plurals>
+    <plurals name="rota_days_ago">
+        <item quantity="one">Hace %d día</item>
+        <item quantity="other">Hace %d días</item>
+    </plurals>
+    <plurals name="rota_weeks_ago">
+        <item quantity="one">Hace %d semana</item>
+        <item quantity="other">Hace %d semanas</item>
+    </plurals>
+    <plurals name="rota_months_ago">
+        <item quantity="one">Hace %d mes</item>
+        <item quantity="other">Hace %d meses</item>
+    </plurals>
+    <plurals name="rota_years_ago">
+        <item quantity="one">Hace %d año</item>
+        <item quantity="other">Hace %d años</item>
+    </plurals>
+    <string name="rota_chat_read_only">Esta conversación ha finalizado</string>
     <string name="rota_edit_reserved_item">No puedes editar un artículo reservado</string>
     <string name="rota_delete_reserved_item">No puedes eliminar un artículo reservado</string>
 

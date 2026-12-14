@@ -29,6 +29,7 @@ object ItemUi {
             ItemStatus.AVAILABLE -> R.string.TextAvailable
             ItemStatus.RESERVED -> R.string.TextReserved
             ItemStatus.DONATED -> R.string.TextDonated
+            ItemStatus.REMOVED -> R.string.rota_item_removed
         }
         return context.getString(textId)
     }
@@ -51,6 +52,7 @@ object ItemUi {
             ItemError.INVALID_DATA -> R.string.TextCompleteRequiredFields
             ItemError.INVALID_STATUS -> R.string.rota_invalid_item_status
             ItemError.RESERVED -> R.string.rota_edit_reserved_item
+            ItemError.HAS_REQUESTS -> R.string.rota_item_has_requests
         }
     }
 
