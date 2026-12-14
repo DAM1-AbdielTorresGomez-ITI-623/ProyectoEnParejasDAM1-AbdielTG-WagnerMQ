@@ -1,9 +1,11 @@
 package cr.ac.utn.rota.domain.repository
 
 import cr.ac.utn.rota.domain.model.User
+import kotlinx.coroutines.flow.Flow
 
 interface IUserRepository {
-    fun getUsers(): List<User>
-    fun getUserById(id: String): User?
-    fun addUser(user: User)
+    fun getUsers(): Flow<List<User>>
+    suspend fun getUserById(id: String): User?
+    suspend fun addUser(user: User)
+    suspend fun updateUser(user: User)
 }

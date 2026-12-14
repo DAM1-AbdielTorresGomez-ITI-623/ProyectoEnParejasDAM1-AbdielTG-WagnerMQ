@@ -50,6 +50,7 @@ object ItemUi {
             ItemError.NOT_OWNER -> R.string.rota_not_owner
             ItemError.INVALID_DATA -> R.string.TextCompleteRequiredFields
             ItemError.INVALID_STATUS -> R.string.rota_invalid_item_status
+            ItemError.RESERVED -> R.string.rota_edit_reserved_item
         }
     }
 

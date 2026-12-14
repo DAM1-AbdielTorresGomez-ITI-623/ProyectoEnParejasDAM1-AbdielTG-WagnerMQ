@@ -7,20 +7,22 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import cr.ac.utn.rota.domain.model.ItemCategory
-import cr.ac.utn.rota.util.NoticeUtil
+import cr.ac.utn.rota.util.NavigationUtil
 import cr.ac.utn.rota.viewmodel.ItemViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
-    private val viewModel = ItemViewModel(RotaData.repository)
+    private val viewModel by viewModels<ItemViewModel> { ItemViewModel.Factory(application) }
     private var selectedCategory: ItemCategory? = null
 
     private lateinit var searchInput: EditText
@@ -29,13 +31,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        if (!NavigationUtil.requireSession(this)) return
         setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
+        NavigationUtil.applyInsets(this)
 
         searchInput = findViewById(R.id.inputSearchItems)
         val itemsList = findViewById<RecyclerView>(R.id.exploreItemsList)
@@ -50,12 +48,17 @@ class MainActivity : AppCompatActivity() {
 
         setSearchListener()
         setCategoryFilters()
-        setNavigation()
+        NavigationUtil.bind(this)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.items.collect { showItems() }
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        showItems()
+        if (::searchInput.isInitialized) showItems()
     }
 
     private fun setSearchListener() {
@@ -95,7 +98,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showItems() {
         val search = searchInput.text.toString().trim()
-        val items = viewModel.getItems().filter { item ->
+        val items = viewModel.items.value.filter { item ->
             (selectedCategory == null || item.category == selectedCategory) &&
                 (search.isEmpty() || item.title.contains(search, true) ||
                     item.description.contains(search, true))
@@ -107,20 +110,5 @@ class MainActivity : AppCompatActivity() {
             emptyMessage.setText(if (search.isEmpty() && selectedCategory == null)
                 R.string.TextNoItems else R.string.TextNoResults)
         }
-    }
-
-    private fun setNavigation() {
-        findViewById<View>(R.id.navPublish).setOnClickListener {
-            startActivity(Intent(this, PublishItemActivity::class.java))
-        }
-        findViewById<View>(R.id.navProfile).setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        }
-        findViewById<View>(R.id.navMessages).setOnClickListener { notAvailable() }
-        findViewById<View>(R.id.navRequests).setOnClickListener { notAvailable() }
-    }
-
-    private fun notAvailable() {
-        NoticeUtil.show(this, R.string.TextNotAvailable)
     }
 }

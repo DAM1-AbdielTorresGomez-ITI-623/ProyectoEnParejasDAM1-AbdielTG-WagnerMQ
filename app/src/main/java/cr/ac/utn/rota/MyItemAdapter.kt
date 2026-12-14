@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import cr.ac.utn.rota.domain.model.Item
+import cr.ac.utn.rota.domain.model.ItemStatus
 
 class MyItemAdapter(private var items: List<Item>,
                     private val onEdit: (String) -> Unit,
@@ -53,7 +54,11 @@ class MyItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         ItemUi.bindLocation(location, item.generalLocation)
         ItemUi.bindPhoto(image)
 
-        itemView.setOnClickListener(if (searching) View.OnClickListener { onEdit(item.id) } else null)
+        val editable = item.status == ItemStatus.AVAILABLE
+        val actionsVisible = editable || item.status == ItemStatus.RESERVED
+        (edit.parent as View).visibility = if (actionsVisible) View.VISIBLE else View.GONE
+        (delete.parent as View).visibility = if (actionsVisible) View.VISIBLE else View.GONE
+        itemView.setOnClickListener(if (searching && editable) View.OnClickListener { onEdit(item.id) } else null)
         edit.setOnClickListener { onEdit(item.id) }
         (edit.parent as View).setOnClickListener { onEdit(item.id) }
         delete.setOnClickListener { onDelete(item.id) }

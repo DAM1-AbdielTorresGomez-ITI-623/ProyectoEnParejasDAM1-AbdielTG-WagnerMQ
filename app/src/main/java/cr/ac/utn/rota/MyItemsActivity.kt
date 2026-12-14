@@ -9,20 +9,30 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import cr.ac.utn.rota.domain.model.Item
 import cr.ac.utn.rota.domain.model.ItemStatus
 import cr.ac.utn.rota.util.DialogUtil
+import cr.ac.utn.rota.util.NavigationUtil
 import cr.ac.utn.rota.util.NoticeUtil
+import cr.ac.utn.rota.viewmodel.ItemError
 import cr.ac.utn.rota.viewmodel.ItemValidationException
 import cr.ac.utn.rota.viewmodel.ItemViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class MyItemsActivity : AppCompatActivity() {
 
-    private val viewModel = ItemViewModel(RotaData.repository)
+    private val viewModel by viewModels<ItemViewModel> { ItemViewModel.Factory(application) }
+    private val activeUserId: String
+        get() = (application as RotaApp).authService.activeUserId.orEmpty()
     private var selectedStatus: ItemStatus? = null
 
     private lateinit var searchInput: EditText
@@ -32,7 +42,9 @@ class MyItemsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!NavigationUtil.requireSession(this)) return
         setContentView(R.layout.activity_my_items)
+        NavigationUtil.applyInsets(this)
 
         searchInput = findViewById(R.id.inputSearchMyItems)
         searchBar = findViewById(R.id.myItemsSearchBar)
@@ -48,11 +60,16 @@ class MyItemsActivity : AppCompatActivity() {
 
         setSearchListener()
         setStatusFilters()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.items.collect { showItems() }
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        showItems()
+        if (::searchInput.isInitialized) showItems()
     }
 
     private fun setSearchListener() {
@@ -90,7 +107,7 @@ class MyItemsActivity : AppCompatActivity() {
 
     private fun showItems() {
         val search = searchInput.text.toString().trim()
-        val items = viewModel.getMyItems(RotaData.activeUserId).filter { item ->
+        val items = viewModel.getMyItems().filter { item ->
             (selectedStatus == null || item.status == selectedStatus) &&
                 (search.isEmpty() || item.title.contains(search, true))
         }
@@ -104,9 +121,11 @@ class MyItemsActivity : AppCompatActivity() {
     }
 
     private fun editItem(id: String) {
-        val intent = Intent(this, PublishItemActivity::class.java)
-        intent.putExtra(PublishItemActivity.EXTRA_ITEM_ID, id)
-        startActivity(intent)
+        withEditableItem(id, R.string.rota_edit_reserved_item) {
+            val intent = Intent(this, PublishItemActivity::class.java)
+            intent.putExtra(PublishItemActivity.EXTRA_ITEM_ID, id)
+            startActivity(intent)
+        }
     }
 
     private fun toggleSearch(open: Boolean) {
@@ -126,32 +145,66 @@ class MyItemsActivity : AppCompatActivity() {
         }
     }
 
+    private fun withEditableItem(id: String, reservedMessage: Int, onAvailable: () -> Unit) {
+        lifecycleScope.launch {
+            try {
+                viewModel.getEditableItemById(id, activeUserId)
+                onAvailable()
+            } catch (error: ItemValidationException) {
+                val message = if (error.error == ItemError.RESERVED) reservedMessage
+                    else ItemUi.errorLabel(error.error)
+                NoticeUtil.show(this@MyItemsActivity, message, NoticeUtil.Type.ERROR)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                NoticeUtil.show(this@MyItemsActivity, R.string.rota_load_error, NoticeUtil.Type.ERROR)
+            }
+        }
+    }
+
     private fun confirmDelete(id: String) {
+        withEditableItem(id, R.string.rota_delete_reserved_item) {
+            showDeleteConfirmation(id)
+        }
+    }
+
+    private fun showDeleteConfirmation(id: String) {
         DialogUtil.confirm(this, R.string.TextDeletePublicationQuestion,
             R.string.rota_delete_publication_message, R.string.TextDelete, destructive = true) {
-            try {
-                val item = viewModel.getMyItemById(id, RotaData.activeUserId)
-                viewModel.removeItem(id, RotaData.activeUserId)
-                showItems()
-                NoticeUtil.show(this, R.string.rota_delete_publication_notice,
-                    NoticeUtil.Type.SUCCESS, R.string.rota_undo, onAction = {
-                        restoreItem(item)
-                    })
-            } catch (error: ItemValidationException) {
-                NoticeUtil.show(this, ItemUi.errorLabel(error.error), NoticeUtil.Type.ERROR)
-            } catch (error: Exception) {
-                NoticeUtil.show(this, R.string.TextDeleteError, NoticeUtil.Type.ERROR)
+            lifecycleScope.launch {
+                try {
+                    val item = viewModel.getMyItemById(id, activeUserId)
+                    viewModel.removeItem(id, activeUserId)
+                    showItems()
+                    NoticeUtil.show(this@MyItemsActivity, R.string.rota_delete_publication_notice,
+                        NoticeUtil.Type.SUCCESS, R.string.rota_undo, onAction = {
+                            restoreItem(item)
+                        })
+                } catch (error: ItemValidationException) {
+                    val message = if (error.error == ItemError.RESERVED) R.string.rota_delete_reserved_item
+                        else ItemUi.errorLabel(error.error)
+                    NoticeUtil.show(this@MyItemsActivity, message, NoticeUtil.Type.ERROR)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    NoticeUtil.show(this@MyItemsActivity, R.string.TextDeleteError, NoticeUtil.Type.ERROR)
+                }
             }
         }
     }
 
     private fun restoreItem(item: Item) {
-        try {
-            viewModel.restoreItem(item, RotaData.activeUserId)
-            showItems()
-            NoticeUtil.show(this, R.string.rota_publication_restored, NoticeUtil.Type.SUCCESS)
-        } catch (error: ItemValidationException) {
-            NoticeUtil.show(this, ItemUi.errorLabel(error.error), NoticeUtil.Type.ERROR)
+        lifecycleScope.launch {
+            try {
+                viewModel.restoreItem(item, activeUserId)
+                NoticeUtil.show(this@MyItemsActivity, R.string.rota_publication_restored, NoticeUtil.Type.SUCCESS)
+            } catch (error: ItemValidationException) {
+                NoticeUtil.show(this@MyItemsActivity, ItemUi.errorLabel(error.error), NoticeUtil.Type.ERROR)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                NoticeUtil.show(this@MyItemsActivity, R.string.TextSaveError, NoticeUtil.Type.ERROR)
+            }
         }
     }
 }
