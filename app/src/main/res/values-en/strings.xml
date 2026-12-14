@@ -216,10 +216,56 @@
     <string name="rota_login_error">Could not sign in. Please try again.</string>
     <string name="rota_logout_question">Sign out?</string>
     <string name="rota_logout_message">Are you sure you want to sign out?</string>
+    <string name="rota_request_question">Request item?</string>
+    <string name="rota_request_message">A request will be sent to the donor.</string>
+    <string name="rota_accept_question">Accept request?</string>
+    <string name="rota_accept_message">The item will be reserved and other pending requests will be rejected.</string>
+    <string name="rota_request_unavailable">The item is no longer available.</string>
+    <string name="rota_request_duplicate">You already have a pending request.</string>
+    <string name="rota_request_forbidden">You do not have permission to perform this action.</string>
+    <string name="rota_request_invalid_status">This request no longer allows this action.</string>
+    <string name="rota_request_not_found">Request not found.</string>
+    <string name="rota_item_has_requests">A listing with active requests cannot be deleted.</string>
+    <string name="rota_item_removed">Removed</string>
+    <string name="rota_message_invalid">Enter a message of up to 500 characters.</string>
+    <string name="rota_message_error">Could not send the message.</string>
     <string name="rota_load_error">Could not load the information.</string>
+    <string name="rota_request_tab_count">%1$s (%2$d)</string>
     <string name="rota_session_storage_error">Could not save the local profile. Please try again.</string>
     <string name="rota_login_network_error">Could not connect to Google. Check your connection.</string>
     <string name="rota_login_no_credential">No Google account was available.</string>
+    <string name="rota_time_now">Now</string>
+    <string name="rota_status_elapsed">%1$s %2$s</string>
+    <string name="rota_status_cancelled">Canceled</string>
+    <string name="rota_status_finished">Finished</string>
+    <string name="rota_yesterday">Yesterday</string>
+    <string name="rota_time_am">%1$s AM</string>
+    <string name="rota_time_pm">%1$s PM</string>
+    <plurals name="rota_minutes_ago">
+        <item quantity="one">%d minute ago</item>
+        <item quantity="other">%d minutes ago</item>
+    </plurals>
+    <plurals name="rota_hours_ago">
+        <item quantity="one">%d hour ago</item>
+        <item quantity="other">%d hours ago</item>
+    </plurals>
+    <plurals name="rota_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="rota_weeks_ago">
+        <item quantity="one">%d week ago</item>
+        <item quantity="other">%d weeks ago</item>
+    </plurals>
+    <plurals name="rota_months_ago">
+        <item quantity="one">%d month ago</item>
+        <item quantity="other">%d months ago</item>
+    </plurals>
+    <plurals name="rota_years_ago">
+        <item quantity="one">%d year ago</item>
+        <item quantity="other">%d years ago</item>
+    </plurals>
+    <string name="rota_chat_read_only">This conversation has ended</string>
     <string name="rota_edit_reserved_item">You cannot edit a reserved item</string>
     <string name="rota_delete_reserved_item">You cannot delete a reserved item</string>
 

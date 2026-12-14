@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.map
 class RoomDataRepository(private val database: AppDatabase): IRotaRepository {
     private val userDao = database.userDao()
     private val itemDao = database.itemDao()
+    private val requestDao = database.requestDao()
+    private val messageDao = database.messageDao()
 
     override suspend fun <T> transaction(block: suspend () -> T): T {
         return database.withTransaction { block() }
@@ -46,7 +48,47 @@ class RoomDataRepository(private val database: AppDatabase): IRotaRepository {
         itemDao.update(item.toEntity())
     }
 
+    override fun getRequests(): Flow<List<DonationRequest>> {
+        return requestDao.getAllRequests().map { entities -> entities.map { it.toDonationRequest() } }
+    }
+
+    override suspend fun getRequestById(id: String): DonationRequest? {
+        return requestDao.getById(id)?.toDonationRequest()
+    }
+
+    override suspend fun addRequest(request: DonationRequest) {
+        requestDao.insert(request.toEntity())
+    }
+
+    override suspend fun updateRequest(request: DonationRequest) {
+        requestDao.update(request.toEntity())
+    }
+
+    override fun getAllMessages(): Flow<List<ChatMessage>> {
+        return messageDao.getAllMessages().map { entities -> entities.map { it.toChatMessage() } }
+    }
+
+    override suspend fun addMessage(message: ChatMessage) {
+        database.withTransaction {
+            messageDao.insert(message.toEntity(messageDao.nextOrder()))
+        }
+    }
+
+    override suspend fun markMessagesRead(requestId: String, userId: String, messageIds: List<String>) {
+        messageIds.chunked(500).forEach { ids ->
+            messageDao.markMessagesRead(requestId, userId, ids)
+        }
+    }
+
     override suspend fun deleteItem(id: String) {
         itemDao.deleteById(id)
+    }
+
+    override suspend fun getRequestsByItem(itemId: String): List<DonationRequest> {
+        return requestDao.getByItem(itemId).map { it.toDonationRequest() }
+    }
+
+    override fun getMessages(requestId: String): Flow<List<ChatMessage>> {
+        return messageDao.getMessages(requestId).map { entities -> entities.map { it.toChatMessage() } }
     }
 }

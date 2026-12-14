@@ -154,193 +154,580 @@
 
     </LinearLayout>
 
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="false"
-        android:scrollbars="none">
+        android:layout_weight="1">
 
-        <LinearLayout
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/requestsList"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:paddingBottom="14dp"
-            android:orientation="vertical">
+            android:paddingBottom="12dp"
+            android:clipToPadding="false"
+            tools:visibility="gone"/>
+
+        <TextView
+            android:id="@+id/requestsEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="@string/TextNoRequests"
+            android:textColor="@color/rota_gray"
+            android:textSize="14sp"
+            android:visibility="gone"/>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:layout_height="match_parent"
+            android:fillViewport="false"
+            android:scrollbars="none">
 
             <LinearLayout
-                android:id="@+id/request0Root"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:padding="10dp"
-                android:background="@drawable/bg_card"
-                android:elevation="2dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="14dp"
                 android:orientation="vertical">
 
                 <LinearLayout
+                    android:id="@+id/request0Root"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:id="@+id/request0Image"
-                        android:layout_width="126dp"
-                        android:layout_height="126dp"
-                        android:scaleType="fitCenter"
-                        tools:src="@drawable/photo_bicycle"
-                        android:background="@drawable/bg_photo_slot"
-                        android:clipToOutline="true" />
+                    android:layout_marginBottom="12dp"
+                    android:padding="10dp"
+                    android:background="@drawable/bg_card"
+                    android:elevation="2dp"
+                    android:orientation="vertical">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingStart="12dp">
+                        android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/request0Title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="16sp"
-                            android:textColor="@color/rota_navy"
-                            android:textStyle="bold"
-                            tools:text="Bicicleta en buen estado"
-                            android:maxLines="2" />
+                        <ImageView
+                            android:id="@+id/request0Image"
+                            android:layout_width="126dp"
+                            android:layout_height="126dp"
+                            android:scaleType="fitCenter"
+                            tools:src="@drawable/photo_bicycle"
+                            android:background="@drawable/bg_photo_slot"
+                            android:clipToOutline="true" />
 
-                        <TextView
-                            android:id="@+id/request0User"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:textSize="14sp"
-                            android:textColor="@color/rota_navy"
-                            android:textStyle="bold"
-                            tools:text="María"
-                            android:drawableStart="@drawable/ic_rota_avatar_small"
-                            android:drawablePadding="7dp"
-                            android:layout_marginTop="9dp" />
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingStart="12dp">
 
-                        <TextView
-                            android:id="@+id/request0Time"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textColor="@color/rota_gray"
-                            tools:text="Hace 2 horas"
-                            android:layout_marginTop="5dp" />
+                            <TextView
+                                android:id="@+id/request0Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:textColor="@color/rota_navy"
+                                android:textStyle="bold"
+                                tools:text="Bicicleta en buen estado"
+                                android:maxLines="2" />
 
-                        <TextView
-                            android:id="@+id/request0Description"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textColor="@color/rota_gray"
-                            tools:text="¡Hola! Me interesa la bicicleta. ¿Sigue disponible? Podría recogerla este fin de semana."
-                            android:layout_marginTop="7dp"
-                            android:maxLines="4" />
+                            <TextView
+                                android:id="@+id/request0User"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="14sp"
+                                android:textColor="@color/rota_navy"
+                                android:textStyle="bold"
+                                tools:text="María"
+                                android:drawableStart="@drawable/ic_rota_avatar_small"
+                                android:drawablePadding="7dp"
+                                android:layout_marginTop="9dp" />
+
+                            <TextView
+                                android:id="@+id/request0Time"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp"
+                                android:textColor="@color/rota_gray"
+                                tools:text="Hace 2 horas"
+                                android:layout_marginTop="5dp" />
+
+                            <TextView
+                                android:id="@+id/request0Description"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp"
+                                android:textColor="@color/rota_gray"
+                                tools:text="¡Hola! Me interesa la bicicleta. ¿Sigue disponible? Podría recogerla este fin de semana."
+                                android:layout_marginTop="7dp"
+                                android:maxLines="4" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="9dp">
+
+                        <LinearLayout
+                            android:id="@+id/request0Accept"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_pill_on"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_marginEnd="5dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_check"
+                                android:tint="@color/rota_white"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextAccept"
+                                android:textColor="@color/rota_white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/request0Chat"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_ghost"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_chat"
+                                android:tint="@color/rota_gray"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextViewChat"
+                                android:textColor="@color/rota_gray"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/request0Cancel"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_red"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_marginStart="6dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_close"
+                                android:tint="@color/rota_red"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextReject"
+                                android:textColor="@color/rota_red"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
 
                     </LinearLayout>
 
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/request1Root"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="9dp">
+                    android:layout_marginBottom="12dp"
+                    android:padding="10dp"
+                    android:background="@drawable/bg_card"
+                    android:elevation="2dp"
+                    android:orientation="vertical">
 
                     <LinearLayout
-                        android:id="@+id/request0Accept"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_pill_on"
-                        android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:layout_marginEnd="5dp">
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_check"
-                            android:tint="@color/rota_white"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
+                            android:id="@+id/request1Image"
+                            android:layout_width="126dp"
+                            android:layout_height="126dp"
+                            android:scaleType="centerCrop"
+                            tools:src="@drawable/photo_fan"
+                            android:background="@drawable/bg_photo_slot"
+                            android:clipToOutline="true" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextAccept"
-                            android:textColor="@color/rota_white"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingStart="12dp">
+
+                            <TextView
+                                android:id="@+id/request1Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:textColor="@color/rota_navy"
+                                android:textStyle="bold"
+                                tools:text="Abanico de pedestal"
+                                android:maxLines="2" />
+
+                            <TextView
+                                android:id="@+id/request1User"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="14sp"
+                                android:textColor="@color/rota_navy"
+                                android:textStyle="bold"
+                                tools:text="José"
+                                android:drawableStart="@drawable/ic_rota_avatar_small"
+                                android:drawablePadding="7dp"
+                                android:layout_marginTop="9dp" />
+
+                            <TextView
+                                android:id="@+id/request1Time"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp"
+                                android:textColor="@color/rota_gray"
+                                tools:text="Hace 5 horas"
+                                android:layout_marginTop="5dp" />
+
+                            <TextView
+                                android:id="@+id/request1Description"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp"
+                                android:textColor="@color/rota_gray"
+                                tools:text="Hola, me interesa el abanico. ¿Podría pasar mañana por la tarde? Vivo cerca."
+                                android:layout_marginTop="7dp"
+                                android:maxLines="4" />
+
+                        </LinearLayout>
 
                     </LinearLayout>
 
                     <LinearLayout
-                        android:id="@+id/request0Chat"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_ghost"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true">
+                        android:layout_marginTop="9dp">
+
+                        <LinearLayout
+                            android:id="@+id/request1Accept"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_pill_on"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_marginEnd="5dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_check"
+                                android:tint="@color/rota_white"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextAccept"
+                                android:textColor="@color/rota_white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/request1Chat"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_ghost"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_chat"
+                                android:tint="@color/rota_gray"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextViewChat"
+                                android:textColor="@color/rota_gray"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/request1Cancel"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_red"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_marginStart="6dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_close"
+                                android:tint="@color/rota_red"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextReject"
+                                android:textColor="@color/rota_red"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/request2Root"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:padding="10dp"
+                    android:background="@drawable/bg_card"
+                    android:elevation="2dp"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_chat"
-                            android:tint="@color/rota_gray"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
+                            android:id="@+id/request2Image"
+                            android:layout_width="126dp"
+                            android:layout_height="126dp"
+                            android:scaleType="centerCrop"
+                            tools:src="@drawable/photo_baby"
+                            android:background="@drawable/bg_photo_slot"
+                            android:clipToOutline="true" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextViewChat"
-                            android:textColor="@color/rota_gray"
-                            android:textSize="12sp" />
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingStart="12dp">
+
+                            <TextView
+                                android:id="@+id/request2Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:textColor="@color/rota_navy"
+                                android:textStyle="bold"
+                                tools:text="Ropa de bebé"
+                                android:maxLines="2" />
+
+                            <TextView
+                                android:id="@+id/request2User"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="14sp"
+                                android:textColor="@color/rota_navy"
+                                android:textStyle="bold"
+                                tools:text="Laura"
+                                android:drawableStart="@drawable/ic_rota_avatar_small"
+                                android:drawablePadding="7dp"
+                                android:layout_marginTop="9dp" />
+
+                            <TextView
+                                android:id="@+id/request2Time"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp"
+                                android:textColor="@color/rota_gray"
+                                tools:text="Hace 1 día"
+                                android:layout_marginTop="5dp" />
+
+                            <TextView
+                                android:id="@+id/request2Description"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp"
+                                android:textColor="@color/rota_gray"
+                                tools:text="Hola, me encantaría retirar la ropa de bebé. ¿La seguís teniendo? Puedo pasar el sábado."
+                                android:layout_marginTop="7dp"
+                                android:maxLines="4" />
+
+                        </LinearLayout>
 
                     </LinearLayout>
 
                     <LinearLayout
-                        android:id="@+id/request0Cancel"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_red"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:layout_marginStart="6dp">
+                        android:layout_marginTop="9dp">
 
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_close"
-                            android:tint="@color/rota_red"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
+                        <LinearLayout
+                            android:id="@+id/request2Accept"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_pill_on"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_marginEnd="5dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextReject"
-                            android:textColor="@color/rota_red"
-                            android:textSize="12sp" />
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_check"
+                                android:tint="@color/rota_white"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextAccept"
+                                android:textColor="@color/rota_white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/request2Chat"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_ghost"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_chat"
+                                android:tint="@color/rota_gray"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextViewChat"
+                                android:textColor="@color/rota_gray"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/request2Cancel"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_red"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_marginStart="6dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:src="@drawable/ic_rota_close"
+                                android:tint="@color/rota_red"
+                                android:contentDescription="@null"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/TextReject"
+                                android:textColor="@color/rota_red"
+                                android:textSize="12sp" />
+
+                        </LinearLayout>
 
                     </LinearLayout>
 
@@ -348,367 +735,9 @@
 
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/request1Root"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:padding="10dp"
-                android:background="@drawable/bg_card"
-                android:elevation="2dp"
-                android:orientation="vertical">
+        </ScrollView>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:id="@+id/request1Image"
-                        android:layout_width="126dp"
-                        android:layout_height="126dp"
-                        android:scaleType="centerCrop"
-                        tools:src="@drawable/photo_fan"
-                        android:background="@drawable/bg_photo_slot"
-                        android:clipToOutline="true" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingStart="12dp">
-
-                        <TextView
-                            android:id="@+id/request1Title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="16sp"
-                            android:textColor="@color/rota_navy"
-                            android:textStyle="bold"
-                            tools:text="Abanico de pedestal"
-                            android:maxLines="2" />
-
-                        <TextView
-                            android:id="@+id/request1User"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="14sp"
-                            android:textColor="@color/rota_navy"
-                            android:textStyle="bold"
-                            tools:text="José"
-                            android:drawableStart="@drawable/ic_rota_avatar_small"
-                            android:drawablePadding="7dp"
-                            android:layout_marginTop="9dp" />
-
-                        <TextView
-                            android:id="@+id/request1Time"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textColor="@color/rota_gray"
-                            tools:text="Hace 5 horas"
-                            android:layout_marginTop="5dp" />
-
-                        <TextView
-                            android:id="@+id/request1Description"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textColor="@color/rota_gray"
-                            tools:text="Hola, me interesa el abanico. ¿Podría pasar mañana por la tarde? Vivo cerca."
-                            android:layout_marginTop="7dp"
-                            android:maxLines="4" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="9dp">
-
-                    <LinearLayout
-                        android:id="@+id/request1Accept"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_pill_on"
-                        android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:layout_marginEnd="5dp">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_check"
-                            android:tint="@color/rota_white"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextAccept"
-                            android:textColor="@color/rota_white"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/request1Chat"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_ghost"
-                        android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_chat"
-                            android:tint="@color/rota_gray"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextViewChat"
-                            android:textColor="@color/rota_gray"
-                            android:textSize="12sp" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/request1Cancel"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_red"
-                        android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:layout_marginStart="6dp">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_close"
-                            android:tint="@color/rota_red"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextReject"
-                            android:textColor="@color/rota_red"
-                            android:textSize="12sp" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/request2Root"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:padding="10dp"
-                android:background="@drawable/bg_card"
-                android:elevation="2dp"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:id="@+id/request2Image"
-                        android:layout_width="126dp"
-                        android:layout_height="126dp"
-                        android:scaleType="centerCrop"
-                        tools:src="@drawable/photo_baby"
-                        android:background="@drawable/bg_photo_slot"
-                        android:clipToOutline="true" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingStart="12dp">
-
-                        <TextView
-                            android:id="@+id/request2Title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="16sp"
-                            android:textColor="@color/rota_navy"
-                            android:textStyle="bold"
-                            tools:text="Ropa de bebé"
-                            android:maxLines="2" />
-
-                        <TextView
-                            android:id="@+id/request2User"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="14sp"
-                            android:textColor="@color/rota_navy"
-                            android:textStyle="bold"
-                            tools:text="Laura"
-                            android:drawableStart="@drawable/ic_rota_avatar_small"
-                            android:drawablePadding="7dp"
-                            android:layout_marginTop="9dp" />
-
-                        <TextView
-                            android:id="@+id/request2Time"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textColor="@color/rota_gray"
-                            tools:text="Hace 1 día"
-                            android:layout_marginTop="5dp" />
-
-                        <TextView
-                            android:id="@+id/request2Description"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="12sp"
-                            android:textColor="@color/rota_gray"
-                            tools:text="Hola, me encantaría retirar la ropa de bebé. ¿La seguís teniendo? Puedo pasar el sábado."
-                            android:layout_marginTop="7dp"
-                            android:maxLines="4" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="9dp">
-
-                    <LinearLayout
-                        android:id="@+id/request2Accept"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_pill_on"
-                        android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:layout_marginEnd="5dp">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_check"
-                            android:tint="@color/rota_white"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextAccept"
-                            android:textColor="@color/rota_white"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/request2Chat"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_ghost"
-                        android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_chat"
-                            android:tint="@color/rota_gray"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextViewChat"
-                            android:textColor="@color/rota_gray"
-                            android:textSize="12sp" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/request2Cancel"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_red"
-                        android:orientation="horizontal"
-                        android:gravity="center"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:layout_marginStart="6dp">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:src="@drawable/ic_rota_close"
-                            android:tint="@color/rota_red"
-                            android:contentDescription="@null"
-                            android:clickable="false"
-                            android:focusable="false" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="@string/TextReject"
-                            android:textColor="@color/rota_red"
-                            android:textSize="12sp" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-    </ScrollView>
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/navRoot"

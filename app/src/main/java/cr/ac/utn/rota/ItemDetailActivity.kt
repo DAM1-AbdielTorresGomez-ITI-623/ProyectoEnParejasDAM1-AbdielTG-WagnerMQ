@@ -1,5 +1,6 @@
 package cr.ac.utn.rota
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -9,15 +10,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import cr.ac.utn.rota.domain.model.Item
 import cr.ac.utn.rota.domain.model.ItemStatus
+import cr.ac.utn.rota.util.DialogUtil
 import cr.ac.utn.rota.util.NavigationUtil
 import cr.ac.utn.rota.util.NoticeUtil
+import cr.ac.utn.rota.util.RequestTimeUtil
 import cr.ac.utn.rota.viewmodel.ItemViewModel
+import cr.ac.utn.rota.viewmodel.RequestError
+import cr.ac.utn.rota.viewmodel.RequestValidationException
+import cr.ac.utn.rota.viewmodel.RequestViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class ItemDetailActivity : AppCompatActivity() {
     private val viewModel by viewModels<ItemViewModel> { ItemViewModel.Factory(application) }
+    private val requestViewModel by viewModels<RequestViewModel> { RequestViewModel.Factory(application) }
     private lateinit var requestButton: View
+    private var requestSent = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +40,7 @@ class ItemDetailActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (!::requestButton.isInitialized) return
+        if (!::requestButton.isInitialized || requestSent) return
         lifecycleScope.launch {
             try {
                 val id = intent.getStringExtra(PublishItemActivity.EXTRA_ITEM_ID)
@@ -51,8 +59,7 @@ class ItemDetailActivity : AppCompatActivity() {
 
     private suspend fun showItem(item: Item) {
         val donor = viewModel.getDonor(item.donorId)
-        findViewById<TextView>(R.id.detailOwner).text = donor?.let { (it.username?.takeIf { name -> name.isNotBlank() }
-            ?: it.name).trim().takeWhile { char -> !char.isWhitespace() } }.orEmpty()
+        findViewById<TextView>(R.id.detailOwner).text = donor?.let { RequestTimeUtil.firstName(it) }.orEmpty()
         findViewById<TextView>(R.id.detailTitle).text = item.title
         ItemUi.bindStatus(findViewById(R.id.detailStatus), item.status)
         findViewById<TextView>(R.id.detailDescription).text = item.description
@@ -64,7 +71,42 @@ class ItemDetailActivity : AppCompatActivity() {
         requestButton.visibility = if (userId != null && userId != item.donorId && item.status == ItemStatus.AVAILABLE) View.VISIBLE else View.GONE
         requestButton.isEnabled = true
         requestButton.setOnClickListener {
-            NoticeUtil.show(this, R.string.TextNotAvailable)
+            DialogUtil.confirm(this, R.string.rota_request_question, R.string.rota_request_message,
+                R.string.TextRequestItem) { requestItem(item.id) }
         }
+    }
+
+    private fun requestItem(id: String) {
+        if (!requestButton.isEnabled) return
+        requestButton.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                requestViewModel.createRequest(id)
+                finishRequest(R.string.TextRequestSent, NoticeUtil.Type.SUCCESS)
+            } catch (error: RequestValidationException) {
+                if (error.error == RequestError.DUPLICATE) {
+                    finishRequest(RequestUi.errorLabel(error.error), NoticeUtil.Type.ERROR)
+                } else {
+                    NoticeUtil.show(this@ItemDetailActivity, RequestUi.errorLabel(error.error), NoticeUtil.Type.ERROR)
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                NoticeUtil.show(this@ItemDetailActivity, R.string.TextSaveError, NoticeUtil.Type.ERROR)
+            } finally {
+                if (!requestSent) requestButton.isEnabled = true
+            }
+        }
+    }
+
+    private fun finishRequest(message: Int, type: NoticeUtil.Type) {
+        requestSent = true
+        NoticeUtil.show(this, message, type,
+            hiddenView = requestButton, keepHiddenOnDismiss = true,
+            onDismiss = {
+                startActivity(Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                finish()
+            }, durationMillis = 1200L)
     }
 }

@@ -10,10 +10,11 @@ import cr.ac.utn.rota.domain.model.Item
 import cr.ac.utn.rota.domain.model.ItemStatus
 import cr.ac.utn.rota.domain.model.User
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 enum class ItemError {
-    DUPLICATE, NOT_FOUND, NOT_OWNER, INVALID_DATA, INVALID_STATUS, RESERVED
+    DUPLICATE, NOT_FOUND, NOT_OWNER, INVALID_DATA, INVALID_STATUS, RESERVED, HAS_REQUESTS
 }
 
 class ItemValidationException(val error: ItemError): Exception()
@@ -21,12 +22,12 @@ class ItemValidationException(val error: ItemError): Exception()
 class ItemViewModel(application: Application): AndroidViewModel(application) {
     private val app = application as RotaApp
     private val repository = app.repository
-    val items = repository.getItems()
+    val items = repository.getItems().map { items -> items.filter { it.status != ItemStatus.REMOVED } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     suspend fun getItemById(id: String): Item? {
         if (app.authService.activeUserId == null) return null
-        return repository.getItemById(id)
+        return repository.getItemById(id)?.takeIf { it.status != ItemStatus.REMOVED }
     }
 
     suspend fun getDonor(id: String): User? {
@@ -46,7 +47,7 @@ class ItemViewModel(application: Application): AndroidViewModel(application) {
 
     suspend fun getMyItemById(id: String, userId: String): Item {
         validateUser(userId)
-        val item = repository.getItemById(id)
+        val item = repository.getItemById(id)?.takeIf { it.status != ItemStatus.REMOVED }
             ?: throw ItemValidationException(ItemError.NOT_FOUND)
         if (item.donorId != userId)
             throw ItemValidationException(ItemError.NOT_OWNER)
@@ -94,8 +95,15 @@ class ItemViewModel(application: Application): AndroidViewModel(application) {
     suspend fun removeItem(id: String, userId: String) {
         repository.transaction {
             validateUser(userId)
-            getEditableItemById(id, userId)
-            repository.deleteItem(id)
+            val item = getEditableItemById(id, userId)
+            val requests = repository.getRequestsByItem(id)
+            if (requests.any { it.status.isActive })
+                throw ItemValidationException(ItemError.HAS_REQUESTS)
+            if (requests.isEmpty()) {
+                repository.deleteItem(id)
+            } else {
+                repository.updateItem(item.copy(status = ItemStatus.REMOVED))
+            }
         }
     }
 
@@ -106,10 +114,19 @@ class ItemViewModel(application: Application): AndroidViewModel(application) {
                 throw ItemValidationException(ItemError.NOT_OWNER)
             if (item.status != ItemStatus.AVAILABLE)
                 throw ItemValidationException(ItemError.INVALID_STATUS)
-            if (repository.getItemById(item.id) != null)
-                throw ItemValidationException(ItemError.DUPLICATE)
-            validateItem(item)
-            repository.addItem(item)
+            val saved = repository.getItemById(item.id)
+            if (saved == null) {
+                validateItem(item)
+                repository.addItem(item)
+            } else {
+                if (saved.donorId != userId)
+                    throw ItemValidationException(ItemError.NOT_OWNER)
+                if (saved.status != ItemStatus.REMOVED)
+                    throw ItemValidationException(ItemError.DUPLICATE)
+                if (repository.getRequestsByItem(saved.id).any { it.status.isActive })
+                    throw ItemValidationException(ItemError.HAS_REQUESTS)
+                repository.updateItem(saved.copy(status = ItemStatus.AVAILABLE))
+            }
         }
     }
 

@@ -1,0 +1,33 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/bubbleRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="start"
+    android:layout_marginTop="9dp">
+
+    <TextView
+        android:id="@+id/bubbleText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:textColor="@color/rota_navy"
+        tools:text="Hola, ¿la bicicleta todavía está disponible?"
+        android:maxWidth="285dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:background="@drawable/bg_bubble_in" />
+
+    <TextView
+        android:id="@+id/bubbleTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="11sp"
+        android:textColor="@color/rota_gray"
+        tools:text="9:14 a. m."
+        android:layout_marginTop="3dp"
+        android:paddingHorizontal="5dp" />
+
+</LinearLayout>

@@ -41,9 +41,7 @@ object NavigationUtil {
             R.id.navProfile to ProfileActivity::class.java)
         destinations.forEach { (id, destination) ->
             activity.findViewById<View>(id).setOnClickListener {
-                if (destination == MessagesActivity::class.java || destination == RequestsActivity::class.java) {
-                    NoticeUtil.show(activity, R.string.TextNotAvailable)
-                } else if (activity.javaClass != destination) {
+                if (activity.javaClass != destination) {
                     val intent = Intent(activity, destination)
                     if (destination != PublishItemActivity::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
