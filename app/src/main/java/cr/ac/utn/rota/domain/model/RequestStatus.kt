@@ -4,5 +4,9 @@ enum class RequestStatus {
     PENDING,
     ACCEPTED,
     REJECTED,
-    COMPLETED
+    COMPLETED,
+    CANCELLED;
+
+    val isActive: Boolean
+        get() = this == PENDING || this == ACCEPTED
 }

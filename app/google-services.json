@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "138023344899",
+    "project_id": "rota-660b3",
+    "storage_bucket": "rota-660b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:138023344899:android:2d7aec70b3fe904f502736",
+        "android_client_info": {
+          "package_name": "cr.ac.utn.rota"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "138023344899-98rl6eqn7obiomkdodpah9evm7sseoep.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "cr.ac.utn.rota",
+            "certificate_hash": "e485aea54b9c68cfa2fc14f2a5e564cfed357892"
+          }
+        },
+        {
+          "client_id": "138023344899-nbfouc84981gfmb60tcjdo79odqiptmg.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDodOL8c3_y49vomGGYhf-HklGelyqNqI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "138023344899-nbfouc84981gfmb60tcjdo79odqiptmg.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
