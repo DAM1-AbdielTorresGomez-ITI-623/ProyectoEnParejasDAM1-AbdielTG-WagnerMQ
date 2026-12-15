@@ -55,3 +55,4 @@ Rotá es una aplicación móvil orientada a promover la reutilización mediante 
 - Sincronización de artículos, solicitudes y mensajes entre dispositivos.
 
 ## Video demostrativo
+[Ver video de Rotá](https://pub-fafc33a2ca5442209c84ed535f6fa75c.r2.dev/VideoRot%C3%A1.mp4)
